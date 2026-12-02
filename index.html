@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RefME Reader">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1e3a8a">
+<title>RefME Reader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/pdf-lib/pdf-lib.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="update" class="banner hidden">A new version of RefME Reader is ready. <button id="updateGo">Update now</button></div>
+
+<!-- ============================== HOME: libraries on this iPad -->
+<section id="home" class="screen">
+  <header class="bar">
+    <div class="brand"><img src="icons/icon-192.png" alt=""> RefME Reader</div>
+    <span class="grow"></span>
+    <button id="btnHelp" class="ghost">Help</button>
+  </header>
+  <main class="home-main">
+    <div class="home-intro">
+      <p>Your RefME libraries, kept on this iPad for reading and annotating offline.</p>
+      <label class="btn primary big">+ Add travel pack<input id="packInput" type="file" hidden></label>
+      <p class="muted small">On the PC: RefME → <b>File → Send to iPad…</b>. Then tap <b>Add travel pack</b> and choose the
+        <code>.refmepack</code> file in the <b>RefME iPad</b> folder (in Dropbox or OneDrive in the Files app).
+        Adding a newer pack of the same library brings it up to date and keeps your iPad annotations.</p>
+    </div>
+    <div id="importProgress" class="progress hidden"><div class="progress-text"></div><div class="progress-bar"><span></span></div></div>
+    <div id="libList" class="lib-list"></div>
+    <p id="storageInfo" class="muted small"></p>
+  </main>
+</section>
+
+<!-- ============================== LIBRARY: papers -->
+<section id="library" class="screen hidden">
+  <header class="bar">
+    <button id="libBack" class="ghost">‹ Libraries</button>
+    <div id="libTitle" class="title"></div>
+    <span class="grow"></span>
+    <button id="libSend" class="primary" title="Save your annotations and notes for RefME on the PC">Send back</button>
+  </header>
+  <div class="lib-body">
+    <aside id="libSide" class="side">
+      <input id="libSearch" type="search" placeholder="Search title, author, journal, keyword…">
+      <nav id="libFilters"></nav>
+      <div class="side-head">Folders</div>
+      <nav id="libFolders"></nav>
+    </aside>
+    <main class="lib-main">
+      <div class="list-tools">
+        <span id="listCount" class="muted small"></span>
+        <span class="grow"></span>
+        <select id="listSort">
+          <option value="read">Recently read</option>
+          <option value="added">Recently added</option>
+          <option value="year">Newest first</option>
+          <option value="title">Title</option>
+          <option value="author">First author</option>
+        </select>
+        <button id="sideToggle" class="ghost" title="Folders">☰</button>
+      </div>
+      <div id="paperList" class="paper-list"></div>
+    </main>
+  </div>
+</section>
+
+<!-- ============================== READER -->
+<section id="reader" class="screen hidden">
+  <header class="bar reader-bar">
+    <button id="readBack" class="ghost">‹</button>
+    <div id="readTitle" class="title small-title"></div>
+    <span class="grow"></span>
+    <div class="tools" id="tools">
+      <button data-tool="hand" class="on" title="Read: scroll, tap a mark to edit it">✋</button>
+      <button data-tool="highlight" title="Highlighter: drag across text">🖍</button>
+      <button data-tool="pen" title="Pen (Apple Pencil)">✒️</button>
+      <button data-tool="note" title="Sticky note: tap where it goes">🗒</button>
+      <button data-tool="eraser" title="Eraser: touch a mark to remove it">⌫</button>
+      <button id="undo" title="Undo">↶</button>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="zoom">
+      <button id="zoomOut" title="Smaller">−</button>
+      <button id="zoomFit" title="Fit width">⤢</button>
+      <button id="zoomIn" title="Larger">+</button>
+    </div>
+    <button id="panelToggle" class="ghost" title="Outline, details and notes">▤</button>
+  </header>
+  <div class="reader-body">
+    <div id="pdfScroll" class="pdf-scroll"></div>
+    <aside id="panel" class="panel">
+      <nav class="panel-tabs">
+        <button data-ptab="outline" class="on">Outline</button>
+        <button data-ptab="info">Info</button>
+        <button data-ptab="notes">Notes</button>
+        <button data-ptab="marks">Marks</button>
+        <button data-ptab="find">Find</button>
+      </nav>
+      <div id="ptab-outline" class="ptab"></div>
+      <div id="ptab-info" class="ptab hidden"></div>
+      <div id="ptab-notes" class="ptab hidden"></div>
+      <div id="ptab-marks" class="ptab hidden"></div>
+      <div id="ptab-find" class="ptab hidden">
+        <form id="findForm" class="row"><input id="findInput" type="search" placeholder="Find in this paper"><button class="primary">Find</button></form>
+        <div id="findResults"></div>
+      </div>
+    </aside>
+  </div>
+  <div id="pageInd" class="page-ind"></div>
+</section>
+
+<!-- ============================== pop-ups -->
+<div id="pop" class="pop hidden"></div>
+<div id="modal" class="modal hidden"><div class="modal-box"></div></div>
+<div id="toast" class="toast hidden"></div>
+</body>
+</html>
