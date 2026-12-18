@@ -123,9 +123,12 @@ async function importPack(file) {
     if (p.pdf && toc.get(p.pdf.file)) {
       pdfCount++; size += p.pdf.size;
       const prev = oldPapers[p.id];
-      const have = prev && prev.pdf && prev.pdf.sha1 === p.pdf.sha1 && await db.get("pdfs", key);
+      // (v: 2 = stored as its own copy; older copies may all be the pack's first PDF, so they are replaced)
+      const stored = prev && prev.pdf && prev.pdf.sha1 === p.pdf.sha1 && await db.get("pdfs", key);
+      const have = stored && stored.v === 2;
       if (!have) {
         let blob = await entryBlob(file, toc.get(p.pdf.file), "application/pdf");
+        if (blob.size !== p.pdf.size) throw new Error(`The PDF of “${(p.title || p.id).slice(0, 60)}” came out the wrong size; try adding the pack again.`);
         // a PDF that went to the PC with iPad annotations in it: make them editable here again
         const got = await extractOwn(blob).catch(() => null);
         if (got) {
@@ -137,7 +140,7 @@ async function importPack(file) {
           await db.putWork(lid, p.id, w);
           kept++;
         }
-        await db.put("pdfs", { blob, sha1: p.pdf.sha1 }, key);
+        await db.put("pdfs", { blob, sha1: p.pdf.sha1, v: 2 }, key);
       }
     }
     await db.put("papers", rec, key);
