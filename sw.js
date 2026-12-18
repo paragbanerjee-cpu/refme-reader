@@ -1,6 +1,6 @@
 // Keeps RefME Reader working with no internet: the app's own files are stored on the iPad.
 // (The papers themselves are in IndexedDB, not here.) Change VERSION to publish an update.
-const VERSION = "rr-1.0.0";
+const VERSION = "rr-1.0.1";  // 1.0.1: each PDF stored as its own copy (Safari slice bug)
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/db.js", "js/zip.js", "js/annots.js", "js/viewer.js",
@@ -9,7 +9,9 @@ const CORE = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: "reload" so an update gets the new files, not copies the browser kept from before
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))

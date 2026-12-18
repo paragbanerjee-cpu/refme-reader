@@ -59,13 +59,15 @@ export async function readZip(file) {
   return out;
 }
 
-/** One file from the zip, as a Blob (no copying for stored files). */
+/** One file from the zip, as a Blob of its own.
+ *  The bytes are copied out: Safari (WebKit) can lose a slice's start position when a slice of a
+ *  picked file is saved in IndexedDB, so every saved PDF became the pack's first one. */
 export async function entryBlob(file, entry, type = "application/octet-stream") {
   const h = await bytes(file, entry.offset, entry.offset + 30);
   if (u32(h, 0) !== 0x04034b50) throw new Error("Damaged travel pack.");
   const start = entry.offset + 30 + u16(h, 26) + u16(h, 28);
   const raw = file.slice(start, start + entry.csize, type);
-  if (entry.method === 0) return raw;
+  if (entry.method === 0) return new Blob([await raw.arrayBuffer()], { type });
   if (entry.method === 8 && typeof DecompressionStream !== "undefined") {
     const s = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return new Blob([await new Response(s).arrayBuffer()], { type });
